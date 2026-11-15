@@ -1,0 +1,1 @@
+The dataset comprises articles from \url{Mashable.com} over a two-year period, characterized by 58 heterogeneous features, including content metrics, keywords, and social factors that are used to predict the number of article shares. 
