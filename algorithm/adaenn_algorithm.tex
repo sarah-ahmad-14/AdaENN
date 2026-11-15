@@ -1,0 +1,50 @@
+\begin{algorithm}[H]
+\caption{A procedure of AdaENN Training for single replicate}\label{alg:New AdaENN}
+\SetAlgoLined
+\LinesNotNumbered
+\KwIn{
+    Training data $(\mathbf{X}_{\text{train}},\mathbf{y}_{\text{train}})$, validation data $(\mathbf{X}_{\text{val}},\mathbf{y}_{\text{val}})$, test data $(\mathbf{X}_{\text{test}},\mathbf{y}_{\text{test}})$, tuning grids $\Lambda_1 \ \text{for} \ \lambda_1 \ \text{and} \ \Lambda_2  \ \text{for} \ \lambda_2$, exponent $\gamma$, threshold, learning rate $\eta$, epochs $T$. 
+}
+\KwOut{
+    Estimated coefficients $\boldsymbol{\theta}^{(T)}$, selected set of features ($\hat S$) and evaluation metrics.
+}
+\BlankLine
+\textbf{1. Standardize Data:} Center and scale the features, and center the response, using the mean and standard deviation of the corresponding training data only, and apply the same transformation to the validation and test data to avoid leakage.
+
+\BlankLine
+\textbf{2. Adaptive Ridge Pilot Weights:}
+\begin{enumerate}
+    \item Fit ridge regression on $(\mathbf{X}_{\text{train}},\mathbf{y}_{\text{train}})$
+    \item Compute adaptive weights $\mathbf{w}$ collects all $w_j$
+    using Eq~\ref{eq:norm ridge weights}
+\end{enumerate}
+\BlankLine
+\textbf{3. Hyperparameter Tuning:}\\
+\ForEach{$(\lambda_1,\lambda_2) \in \Lambda_1 \times \Lambda_2$}{
+    \textbf{a. Initialize:} Coefficients $\boldsymbol{\theta}^{(0)}$\\
+    \textbf{b. Train AdaENN on training data for $T$ epochs:}\\ 
+    \For{$t = 1$ \KwTo $T$, or until the stopping criterion is met.}{
+        Compute gradient: $\mathbf{g} = \nabla_{\boldsymbol{\theta}} \tfrac{1}{n}\|\mathbf{y} - \mathbf{X}\boldsymbol{\theta}^{(t-1)}\|_2^2$\\
+        Update parameters: $\boldsymbol{\theta}^{(t)} \leftarrow \boldsymbol{\theta}^{(t-1)} - \eta (\mathbf{g} + 2\lambda_2 \boldsymbol{\theta}^{(t-1)})$ \\
+        Apply proximal shrinkage: $\boldsymbol{\theta}^{(t)} \leftarrow \mathrm{sign}(\boldsymbol{\theta}^{(t)}) \odot \max(|\boldsymbol{\theta}^{(t)}| - \eta\lambda_1 \mathbf{w}, 0)$\\
+        Stopping criteria (Section~\ref{sec:hyperparam tuning})
+    }
+    \textbf{c. Evaluate on validation data:} Compute $\boldsymbol\kappa_{gm} = \bigg[ {\varphi \,\cdot \left( \frac{\tau_{\text{r}}}{1+\tau_{\text{r}}}\right)} \bigg]^{1/2}$ defined in Hyperparameter tuning section with Eq~\ref{new measure}.
+}
+Select Best $(\lambda_1 ^\ast, \lambda_2 ^\ast) = minimize \, \{ \boldsymbol\kappa_{gm}(\lambda_1,\lambda_2)\}$.
+
+\BlankLine
+\textbf{4. Final Training:} Train AdaENN on the training data using best optimal pair $(\lambda_1 ^\ast, \lambda_2 ^\ast)$, adaptive weights, and the same proximal gradient procedure for $T$ epochs.
+
+\BlankLine
+\Return{$\boldsymbol{\theta}^{(T)}$, $\hat S$}
+\BlankLine
+\textbf{5. Evaluation using test data:}
+\begin{enumerate}
+    \item Compute test predictions ($\mathbf{\hat y}_{\text{test}}$)
+    \item Compute evaluation metrics
+\end{enumerate}
+
+\Return{results of evaluation metrics per replicate}
+
+\end{algorithm}
