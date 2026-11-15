@@ -9,5 +9,5 @@ This repository provides the experimental configurations, hyperparameter search 
 - **Dataset:** UCI Online News Popularity Dataset (`https://archive.ics.uci.edu/dataset/332/online+news+popularity`)
 
 ## Repository Contents
-- `algorithm/adaenn_algorithm.tex` — LaTeX pseudocode for the AdaENN training and tuning procedure (Algorithm 1).
+- `algorithm/adaenn_algorithm.tex` — LaTeX pseudocode for the AdaENN training and tuning procedure.
 - `data/online_news_popularity.zip` — Benchmark dataset archive (excluding non-predictive `url` and `timedelta` columns during preprocessing).
