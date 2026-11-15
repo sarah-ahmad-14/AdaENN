@@ -8,4 +8,6 @@ This repository provides the experimental configurations, hyperparameter search 
 - **Environment:** Python 3.13.16, NumPy 2.1.3, scikit-learn 1.6.1, PyTorch 2.11.0+cpu
 - **Dataset:** UCI Online News Popularity Dataset (`https://archive.ics.uci.edu/dataset/332/online+news+popularity`)
 
-*Note: Additional software modules from this ongoing research project will be uploaded upon completion.*
+## Repository Contents
+- `algorithm/adaenn_algorithm.tex` — LaTeX pseudocode for the AdaENN training and tuning procedure (Algorithm 1).
+- `data/online_news_popularity.zip` — Benchmark dataset archive (excluding non-predictive `url` and `timedelta` columns during preprocessing).
